@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Grand Duel — Voix Passive &amp; Discours Direct/Indirect</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4F1EA;
+  --surface: #FFFFFF;
+  --text: #1C1C30;
+  --muted: #6B6B8A;
+  --border: rgba(28,28,48,0.10);
+  --shadow: 0 6px 32px rgba(28,28,48,0.10);
+  --p1: #1348A3;
+  --p1l: #E6EEFF;
+  --p1m: #96B2E8;
+  --p2: #A81320;
+  --p2l: #FDEAEC;
+  --p2m: #E89AA0;
+  --gold: #B6820A;
+  --goldl: #FDF5DC;
+  --easy: #1B6A38;
+  --easyl: #E5F4EC;
+  --med: #BF4B00;
+  --medl: #FFF0E0;
+  --hard: #5D1885;
+  --hardl: #F5E5FF;
+  --radius: 14px;
+  --tw: #1C1C30;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  min-height:100vh;
+  line-height:1.5;
+}
+
+.screen{display:none;}
+.screen.active{display:flex;flex-direction:column;min-height:100vh;}
+
+/* ─── SHARED ─── */
+.btn-primary {
+  background:var(--text);
+  color:#fff;
+  border:none;
+  padding:14px 44px;
+  border-radius:100px;
+  font-family:'Outfit',sans-serif;
+  font-size:1rem;
+  font-weight:700;
+  cursor:pointer;
+  letter-spacing:.04em;
+  transition:transform .15s,box-shadow .15s;
+  box-shadow:0 4px 18px rgba(28,28,48,.20);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(28,28,48,.26);}
+.btn-primary:active{transform:translateY(0);}
+
+/* ─── WELCOME ─── */
+#welcome {
+  align-items:center;
+  justify-content:center;
+  padding:40px 20px;
+  background:linear-gradient(145deg,#F4F1EA 0%,#EBE7FB 100%);
+}
+.welcome-inner{max-width:780px;width:100%;text-align:center;}
+
+.logo-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  background:var(--surface);
+  border-radius:100px;
+  padding:10px 22px;
+  font-size:.8rem;
+  font-weight:700;
+  letter-spacing:.10em;
+  text-transform:uppercase;
+  color:var(--muted);
+  box-shadow:var(--shadow);
+  margin-bottom:24px;
+}
+
+.main-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.6rem,6vw,4.2rem);
+  font-weight:700;
+  color:var(--text);
+  line-height:1.08;
+  margin-bottom:6px;
+}
+
+.main-parts {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-bottom:32px;
+  flex-wrap:wrap;
+}
+
+.part-pill {
+  background:var(--surface);
+  border-radius:100px;
+  padding:8px 18px;
+  font-size:.85rem;
+  font-weight:600;
+  box-shadow:0 2px 10px rgba(28,28,48,.08);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.part-pill span {
+  width:22px;height:22px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:800;color:#fff;
+}
+.part-pill .n1{background:var(--p1);}
+.part-pill .n2{background:var(--p2);}
+
+.players-row {
+  display:grid;
+  grid-template-columns:1fr 56px 1fr;
+  align-items:center;
+  gap:14px;
+  margin-bottom:28px;
+}
+
+.player-card {
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:var(--shadow);
+}
+.player-card.p1{border-top:4px solid var(--p1);}
+.player-card.p2{border-top:4px solid var(--p2);}
+
+.player-card label {
+  display:block;
+  font-size:.75rem;
+  font-weight:700;
+  letter-spacing:.10em;
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+.player-card.p1 label{color:var(--p1);}
+.player-card.p2 label{color:var(--p2);}
+
+.player-card input {
+  width:100%;
+  padding:10px 14px;
+  border:2px solid var(--border);
+  border-radius:9px;
+  font-family:'Outfit',sans-serif;
+  font-size:.95rem;
+  background:var(--bg);
+  color:var(--text);
+  transition:border-color .2s;
+}
+.player-card.p1 input:focus{border-color:var(--p1);outline:none;}
+.player-card.p2 input:focus{border-color:var(--p2);outline:none;}
+
+.vs-circle {
+  width:46px;height:46px;
+  background:var(--text);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;
+  font-weight:800;
+  font-size:.8rem;
+  letter-spacing:.04em;
+  margin:0 auto;
+}
+
+.rules-card {
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:22px 26px;
+  text-align:left;
+  box-shadow:var(--shadow);
+  margin-bottom:28px;
+}
+.rules-card h3 {
+  font-size:.7rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:14px;
+}
+.rules-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.rule-item {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  font-size:.88rem;
+  color:var(--muted);
+  line-height:1.4;
+}
+.rule-icon{font-size:1rem;flex-shrink:0;margin-top:1px;}
+
+.theme-cards{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-bottom:24px;
+  text-align:left;
+}
+.theme-card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:18px 20px;
+  box-shadow:var(--shadow);
+}
+.tc1{border-top:4px solid var(--p1);}
+.tc2{border-top:4px solid var(--p2);}
+.tc-num{
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  margin-bottom:4px;
+}
+.tc1 .tc-num{color:var(--p1);}
+.tc2 .tc-num{color:var(--p2);}
+.tc-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:9px;
+}
+.tc-desc{
+  font-size:.82rem;
+  color:var(--muted);
+  line-height:1.5;
+  margin-bottom:12px;
+}
+.tc-desc em{font-style:italic;font-size:.78rem;}
+.tc-ex{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  background:var(--bg);
+  padding:10px 12px;
+  border-radius:8px;
+  font-size:.78rem;
+  font-style:italic;
+}
+.tc-ex-a{font-weight:600;color:var(--text);}
+.tc-arrow{color:var(--muted);font-size:.85rem;font-style:normal;}
+.tc-ex-b{color:var(--easy);font-weight:600;}
+@media(max-width:600px){.theme-cards{grid-template-columns:1fr;}}
+
+.pts-legend {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-bottom:30px;
+  flex-wrap:wrap;
+}
+.pts-pill {
+  padding:7px 16px;
+  border-radius:100px;
+  font-size:.82rem;
+  font-weight:600;
+  display:flex;align-items:center;gap:6px;
+}
+.pts-easy{background:var(--easyl);color:var(--easy);}
+.pts-med{background:var(--medl);color:var(--med);}
+.pts-hard{background:var(--hardl);color:var(--hard);}
+
+/* ─── GAME SCREEN ─── */
+#game{flex-direction:column;background:var(--bg);}
+
+.timeup-banner{
+  display:none;
+  background:var(--p2);
+  color:#fff;
+  text-align:center;
+  padding:10px 20px;
+  font-weight:700;
+  font-size:.9rem;
+  letter-spacing:.04em;
+}
+.timeup-banner.show{display:flex;align-items:center;justify-content:center;gap:14px;}
+.finish-btn{
+  background:#fff;
+  color:var(--p2);
+  border:none;
+  padding:6px 18px;
+  border-radius:6px;
+  font-family:'Outfit',sans-serif;
+  font-weight:700;
+  cursor:pointer;
+  font-size:.85rem;
+}
+
+/* Header */
+.game-header {
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:10px 22px;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:16px;
+  position:sticky;top:0;z-index:20;
+  box-shadow:0 2px 14px rgba(28,28,48,.06);
+}
+
+.hdr-part-title{
+  font-size:.82rem;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.hdr-progress{
+  font-size:.82rem;
+  color:var(--muted);
+  font-weight:500;
+  margin-top:1px;
+}
+
+.timer-wrap{text-align:center;}
+.timer-num{
+  font-family:'Playfair Display',serif;
+  font-size:2.1rem;
+  font-weight:700;
+  color:var(--p1);
+  letter-spacing:.04em;
+  cursor:pointer;
+  user-select:none;
+  transition:color .4s;
+  line-height:1;
+}
+.timer-num.warn{color:var(--med);}
+.timer-num.danger{color:var(--p2);animation:blink 1s infinite;}
+.timer-num.paused{opacity:.45;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.5;}}
+.timer-tap{font-size:.6rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:2px;}
+
+.hdr-right{display:flex;justify-content:flex-end;gap:10px;align-items:center;}
+.btn-pause{
+  background:var(--bg);
+  border:1.5px solid var(--border);
+  padding:6px 14px;
+  border-radius:8px;
+  font-family:'Outfit',sans-serif;
+  font-size:.82rem;
+  font-weight:600;
+  cursor:pointer;
+  color:var(--muted);
+  transition:all .15s;
+}
+.btn-pause:hover{background:var(--text);color:#fff;border-color:var(--text);}
+
+/* Score bar */
+.score-bar{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:grid;
+  grid-template-columns:1fr 48px 1fr;
+  align-items:center;
+  padding:10px 22px;
+  gap:12px;
+}
+.pscore{display:flex;align-items:center;gap:12px;}
+.pscore.p2{flex-direction:row-reverse;}
+.avatar{
+  width:42px;height:42px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:1rem;
+  flex-shrink:0;
+  transition:transform .3s,box-shadow .3s;
+}
+.avatar.p1{background:var(--p1l);color:var(--p1);}
+.avatar.p2{background:var(--p2l);color:var(--p2);}
+.avatar.active-turn{transform:scale(1.18);box-shadow:0 0 0 3px currentColor;}
+.pname{font-weight:700;font-size:.9rem;}
+.pname.p1{color:var(--p1);}
+.pname.p2{color:var(--p2);}
+.scorenum{
+  font-family:'Playfair Display',serif;
+  font-size:2rem;
+  font-weight:700;
+  line-height:1;
+}
+.scorenum.p1{color:var(--p1);}
+.scorenum.p2{color:var(--p2);}
+.pts-lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+.sinfo{display:flex;flex-direction:column;}
+.sinfo.p2{align-items:flex-end;}
+.score-pts-row{display:flex;align-items:baseline;gap:4px;}
+.score-pts-row.p2{flex-direction:row-reverse;}
+.vs-mid{
+  font-family:'Playfair Display',serif;
+  font-size:1.2rem;
+  font-weight:700;
+  color:var(--muted);
+  opacity:.35;
+  text-align:center;
+}
+
+/* Current player bar */
+.cur-player-bar{
+  padding:9px 16px;
+  text-align:center;
+  font-weight:700;
+  font-size:.88rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  transition:all .3s;
+}
+.cur-player-bar.p1{background:var(--p1l);color:var(--p1);}
+.cur-player-bar.p2{background:var(--p2l);color:var(--p2);}
+
+/* Card area */
+.card-area{
+  flex:1;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:22px 18px;
+}
+
+.game-card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  width:100%;
+  max-width:840px;
+  overflow:hidden;
+  animation:cardSlide .32s ease;
+}
+@keyframes cardSlide{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+.card-meta{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:14px 22px;
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.mbadge{
+  padding:4px 12px;
+  border-radius:100px;
+  font-size:.78rem;
+  font-weight:600;
+}
+.mb-easy{background:var(--easyl);color:var(--easy);}
+.mb-med{background:var(--medl);color:var(--med);}
+.mb-hard{background:var(--hardl);color:var(--hard);}
+.mb-tense{background:#EEF2FF;color:#3530A3;}
+.mb-type{background:#F0FEF4;color:#15803D;}
+.mb-pts{
+  margin-left:auto;
+  background:var(--goldl);
+  color:var(--gold);
+  font-weight:800;
+  font-size:.88rem;
+  padding:5px 14px;
+  border-radius:100px;
+}
+
+.card-q{padding:28px 26px 20px;}
+.q-label{
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.10em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:12px;
+}
+.q-sentence{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.15rem,2.4vw,1.65rem);
+  font-weight:500;
+  line-height:1.6;
+  color:var(--text);
+  background:var(--bg);
+  padding:18px 22px;
+  border-radius:10px;
+  border-left:4px solid var(--border);
+  font-style:normal;
+}
+
+.reveal-zone{padding:0 26px 26px;}
+.reveal-btn{
+  width:100%;
+  padding:14px;
+  border:2px dashed rgba(28,28,48,.18);
+  border-radius:10px;
+  background:transparent;
+  font-family:'Outfit',sans-serif;
+  font-size:.95rem;
+  font-weight:600;
+  color:var(--muted);
+  cursor:pointer;
+  transition:all .2s;
+  letter-spacing:.03em;
+}
+.reveal-btn:hover{
+  border-style:solid;
+  border-color:var(--text);
+  color:var(--text);
+  background:var(--bg);
+}
+
+.answer-zone{display:none;padding:0 26px 26px;}
+.a-label{
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.10em;
+  text-transform:uppercase;
+  color:var(--easy);
+  margin-bottom:8px;
+}
+.a-sentence{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.1rem,2.2vw,1.55rem);
+  font-weight:500;
+  line-height:1.6;
+  color:var(--easy);
+  background:var(--easyl);
+  padding:16px 20px;
+  border-radius:10px;
+  border-left:4px solid var(--easy);
+  margin-bottom:10px;
+}
+/* Hint pédagogique — règle grammaticale */
+.a-hint{
+  font-family:'Outfit',sans-serif;
+  font-size:.84rem;
+  font-weight:500;
+  line-height:1.55;
+  color:#3D3060;
+  background:#EEEAF8;
+  padding:10px 16px;
+  border-radius:9px;
+  border-left:3px solid #8E7FD0;
+  margin-bottom:16px;
+  display:none;
+}
+.a-hint.visible{display:block;}
+.a-hint strong{font-weight:700;}
+.judge-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.judge-btn{
+  padding:13px 10px;
+  border:none;
+  border-radius:10px;
+  font-family:'Outfit',sans-serif;
+  font-size:.95rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .15s;
+  letter-spacing:.03em;
+}
+.judge-btn.correct{background:var(--easy);color:#fff;}
+.judge-btn.wrong{background:var(--bg);color:var(--muted);border:2px solid var(--border);}
+.judge-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+
+/* Score flash */
+@keyframes scoreFlash{0%{transform:scale(1);}30%{transform:scale(1.35);}100%{transform:scale(1);}}
+.flash{animation:scoreFlash .4s ease;}
+
+/* Progress footer */
+.prog-footer{
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:10px 22px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.prog-lbl{font-size:.78rem;color:var(--muted);font-weight:500;white-space:nowrap;}
+.prog-track{
+  flex:1;
+  height:7px;
+  background:var(--bg);
+  border-radius:100px;
+  overflow:hidden;
+}
+.prog-fill{
+  height:100%;
+  border-radius:100px;
+  background:linear-gradient(90deg,var(--p1),var(--p2));
+  transition:width .5s ease;
+}
+
+/* ─── INTERMISSION ─── */
+#intermission{
+  align-items:center;
+  justify-content:center;
+  padding:40px 20px;
+  background:linear-gradient(155deg,#EEF2FF 0%,#F4F1EA 50%,#F0FEF4 100%);
+}
+.inter-inner{max-width:680px;width:100%;text-align:center;}
+.inter-icon{font-size:3rem;margin-bottom:12px;}
+.inter-title{
+  font-family:'Playfair Display',serif;
+  font-size:2.8rem;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:6px;
+}
+.inter-sub{color:var(--muted);margin-bottom:28px;font-size:.95rem;}
+.inter-countdown{
+  font-family:'Playfair Display',serif;
+  font-size:3.8rem;
+  font-weight:700;
+  color:var(--p1);
+  letter-spacing:.06em;
+  margin-bottom:32px;
+  line-height:1;
+}
+.score-recap-table{
+  background:var(--surface);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  margin-bottom:26px;
+  text-align:left;
+}
+.srt-head{
+  display:grid;
+  grid-template-columns:1.5fr 1fr 1fr;
+  background:var(--text);
+  color:#fff;
+  padding:12px 20px;
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  gap:8px;
+}
+.srt-row{
+  display:grid;
+  grid-template-columns:1.5fr 1fr 1fr;
+  padding:14px 20px;
+  border-bottom:1px solid var(--border);
+  align-items:center;
+  gap:8px;
+}
+.srt-row:last-child{border-bottom:none;}
+.srt-lbl{font-size:.88rem;color:var(--muted);font-weight:500;}
+.srt-v1{text-align:center;font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--p1);}
+.srt-v2{text-align:center;font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--p2);}
+.srt-note{font-size:.76rem;color:var(--muted);opacity:.7;}
+.inter-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.inter-skip-btn{
+  background:transparent;
+  border:2px solid var(--text);
+  color:var(--text);
+  padding:12px 32px;
+  border-radius:100px;
+  font-family:'Outfit',sans-serif;
+  font-size:.95rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .15s;
+}
+.inter-skip-btn:hover{background:var(--text);color:#fff;}
+
+/* ─── FINAL ─── */
+#final{
+  align-items:center;
+  justify-content:center;
+  padding:40px 20px;
+  background:linear-gradient(140deg,#F4F1EA 0%,#EAF4F0 100%);
+}
+.final-inner{max-width:760px;width:100%;text-align:center;}
+.final-title{
+  font-family:'Playfair Display',serif;
+  font-size:2.8rem;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:18px;
+}
+.winner-badge{
+  display:inline-block;
+  padding:14px 34px;
+  border-radius:100px;
+  font-size:1.3rem;
+  font-weight:700;
+  margin-bottom:36px;
+}
+.wb-p1{background:var(--p1l);color:var(--p1);}
+.wb-p2{background:var(--p2l);color:var(--p2);}
+.wb-tie{background:var(--goldl);color:var(--gold);}
+
+.final-table{
+  background:var(--surface);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  margin-bottom:32px;
+}
+.ft-head{
+  display:grid;
+  grid-template-columns:1.6fr 1fr 1fr;
+  background:var(--text);
+  color:#fff;
+  padding:14px 24px;
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  gap:8px;
+}
+.ft-row{
+  display:grid;
+  grid-template-columns:1.6fr 1fr 1fr;
+  padding:16px 24px;
+  border-bottom:1px solid var(--border);
+  align-items:center;
+  gap:8px;
+}
+.ft-row:last-child{border-bottom:none;}
+.ft-row.total{background:var(--bg);}
+.ft-lbl{font-weight:600;font-size:.92rem;color:var(--text);}
+.ft-lbl small{display:block;font-size:.74rem;color:var(--muted);font-weight:400;margin-top:2px;}
+.ft-v{text-align:center;font-family:'Playfair Display',serif;font-weight:700;}
+.ft-v.p1{color:var(--p1);}
+.ft-v.p2{color:var(--p2);}
+.ft-v.normal{font-size:1.5rem;}
+.ft-v.big{font-size:2rem;}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:600px){
+  .game-header,.score-bar{padding:10px 14px;}
+  .card-q{padding:20px 16px 14px;}
+  .reveal-zone,.answer-zone{padding:0 14px 18px;}
+  .prog-footer{padding:8px 14px;}
+  .players-row{grid-template-columns:1fr;gap:10px;}
+  .vs-circle{display:none;}
+  .rules-grid{grid-template-columns:1fr;}
+  .inter-btns{flex-direction:column;align-items:center;}
+  .judge-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     ÉCRAN D'ACCUEIL
+════════════════════════════════ -->
+<div id="welcome" class="screen active">
+<div style="position:fixed;top:10px;right:14px;font-size:.7rem;color:rgba(28,28,48,.35);z-index:999;font-family:'Outfit',sans-serif;letter-spacing:.02em;">D.Glikou</div>
+  <div class="welcome-inner">
+    <div class="main-title">Le Grand Duel</div>
+    <div style="font-size:1rem;color:var(--muted);margin-bottom:20px;font-family:'Playfair Display',serif;font-style:italic;">
+      Transformations à l'oral · 2 × 15 minutes
+    </div>
+    <div class="main-parts">
+      <div class="part-pill"><span class="n1">1</span> Voix Active &amp; Passive</div>
+      <div class="part-pill"><span class="n2">2</span> Discours Direct &amp; Indirect</div>
+    </div>
+
+    <div class="theme-cards">
+      <div class="theme-card tc1">
+        <div class="tc-num">Partie 1</div>
+        <div class="tc-title">Voix Active &amp; Passive</div>
+        <div class="tc-desc">Transformez les phrases en changeant la construction du verbe : le sujet grammatical devient complément d'agent, et inversement. <em>Présent · Imparfait · Passé composé · Futur · Conditionnel · Subjonctif</em></div>
+        <div class="tc-ex">
+          <span class="tc-ex-a">🔵 Le chef prépare le repas.</span>
+          <span class="tc-arrow">⟶</span>
+          <span class="tc-ex-b">Le repas est préparé par le chef.</span>
+        </div>
+      </div>
+      <div class="theme-card tc2">
+        <div class="tc-num">Partie 2</div>
+        <div class="tc-title">Discours Direct &amp; Indirect</div>
+        <div class="tc-desc">Transformez les paroles rapportées en adaptant les pronoms, les possessifs, les temps et les marqueurs de temps. <em>Concordance des temps · Questions · Ordres</em></div>
+        <div class="tc-ex">
+          <span class="tc-ex-a">🔴 Il a dit : « Je vais chez Francine. »</span>
+          <span class="tc-arrow">⟶</span>
+          <span class="tc-ex-b">Il a dit qu'il allait chez Francine.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="players-row">
+      <div class="player-card p1">
+        <label>Joueur 1</label>
+        <input id="name1" type="text" placeholder="Prénom…" maxlength="20">
+      </div>
+      <div class="vs-circle">VS</div>
+      <div class="player-card p2">
+        <label>Joueur 2</label>
+        <input id="name2" type="text" placeholder="Prénom…" maxlength="20">
+      </div>
+    </div>
+
+    <div class="rules-card">
+      <h3>Comment jouer</h3>
+      <div class="rules-grid">
+        <div class="rule-item"><span class="rule-icon">🎯</span><span>Transformez la phrase à l'oral selon la direction indiquée sur la carte</span></div>
+        <div class="rule-item"><span class="rule-icon">🔄</span><span>Les joueurs alternent à chaque carte — même nombre de questions chacun</span></div>
+        <div class="rule-item"><span class="rule-icon">👁️</span><span>Cliquez « Révéler » pour voir la réponse correcte, puis jugez ✓ ou ✗</span></div>
+        <div class="rule-item"><span class="rule-icon">⏱️</span><span>15 min par partie · cliquer sur le chrono pour pause/reprise</span></div>
+        <div class="rule-item"><span class="rule-icon">☕</span><span>Pause de 1 minute entre les deux parties avec récapitulatif</span></div>
+        <div class="rule-item"><span class="rule-icon">🏆</span><span>Bilan final : Partie 1, Partie 2, Total — et le grand vainqueur !</span></div>
+      </div>
+    </div>
+
+    <div class="pts-legend">
+      <div class="pts-pill pts-easy">🟢 Facile — 1 point</div>
+      <div class="pts-pill pts-med">🟠 Moyen — 2 points</div>
+      <div class="pts-pill pts-hard">🟣 Difficile — 3 points</div>
+    </div>
+
+    <button class="btn-primary" onclick="startGame()">⚔️ &nbsp;Commencer le Duel</button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════
+     ÉCRAN DE JEU
+════════════════════════════════ -->
+<div id="game" class="screen">
+
+  <div class="timeup-banner" id="timeup-banner">
+    ⏰ Temps écoulé !
+    <button class="finish-btn" onclick="finishPart()">Terminer cette partie →</button>
+  </div>
+
+  <!-- En-tête -->
+  <div class="game-header">
+    <div class="hdr-left">
+      <div class="hdr-part-title" id="hdr-part-title"><span style="background:var(--p1);color:#fff;border-radius:4px;padding:1px 8px;font-size:.72rem;margin-right:6px;">PARTIE 1</span>Voix Active &amp; Passive</div>
+      <div class="hdr-progress" id="hdr-progress">Carte 1 / 18</div>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-num" id="timer-num" onclick="togglePause()" title="Clic pour pause/reprise">15:00</div>
+      <div class="timer-tap" id="timer-tap">▶ clic pour pause</div>
+    </div>
+    <div class="hdr-right">
+      <button class="btn-pause" id="btn-pause" onclick="togglePause()">⏸ Pause</button>
+    </div>
+  </div>
+
+  <!-- Scores -->
+  <div class="score-bar">
+    <div class="pscore p1">
+      <div class="avatar p1" id="av1">J1</div>
+      <div class="sinfo">
+        <div class="pname p1" id="dn1">Joueur 1</div>
+        <div class="score-pts-row">
+          <div class="scorenum p1" id="sc1">0</div>
+          <div class="pts-lbl">pts</div>
+        </div>
+      </div>
+    </div>
+    <div class="vs-mid">VS</div>
+    <div class="pscore p2">
+      <div class="sinfo p2">
+        <div class="pname p2" id="dn2">Joueur 2</div>
+        <div class="score-pts-row p2">
+          <div class="pts-lbl">pts</div>
+          <div class="scorenum p2" id="sc2">0</div>
+        </div>
+      </div>
+      <div class="avatar p2" id="av2">J2</div>
+    </div>
+  </div>
+
+  <!-- Indicateur joueur courant -->
+  <div class="cur-player-bar p1" id="cur-bar">
+    Tour de <span id="cur-name">Joueur 1</span>
+  </div>
+
+  <!-- Carte -->
+  <div class="card-area">
+    <div class="game-card" id="the-card">
+
+      <div class="card-meta" id="card-meta"></div>
+
+      <div class="card-q">
+        <div class="q-label" id="q-label">Transformez : Actif → Passif</div>
+        <div class="q-sentence" id="q-text">…</div>
+      </div>
+
+      <div class="reveal-zone" id="reveal-zone">
+        <button class="reveal-btn" onclick="revealAnswer()">👁️ &nbsp;Révéler la réponse correcte</button>
+      </div>
+
+      <div class="answer-zone" id="answer-zone">
+        <div class="a-label">✓ Réponse correcte :</div>
+        <div class="a-sentence" id="a-text">…</div>
+        <div class="a-hint" id="a-hint">…</div>
+        <div class="judge-row">
+          <button class="judge-btn correct" onclick="judge(true)">✓ Correct — +<span id="pts-val">1</span> pt</button>
+          <button class="judge-btn wrong" onclick="judge(false)">✗ Incorrect — 0 pt</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Barre de progression -->
+  <div class="prog-footer">
+    <div class="prog-lbl" id="prog-left">0 / 18 cartes jouées</div>
+    <div class="prog-track">
+      <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+    <div class="prog-lbl" id="prog-right">Max : 18 pts / joueur</div>
+  </div>
+
+</div><!-- /game -->
+
+
+<!-- ════════════════════════════════
+     PAUSE INTER-PARTIES
+════════════════════════════════ -->
+<div id="intermission" class="screen">
+  <div class="inter-inner">
+    <div class="inter-icon">☕</div>
+    <div class="inter-title">Pause !</div>
+    <div class="inter-sub" style="font-size:1rem;color:var(--text);font-weight:600;margin-bottom:4px;">La Partie 2 commence dans…</div>
+    <div class="inter-sub" style="margin-bottom:20px;">🔴 Nouveau thème : <strong>Discours Direct &amp; Indirect</strong><br>Ex. : Il a dit : « Je vais chez Francine. » &nbsp;⟶&nbsp; Il a dit qu'il allait chez Francine.</div>
+    <div class="inter-countdown" id="inter-cd">1:00</div>
+
+    <div class="score-recap-table">
+      <div class="srt-head">
+        <div></div>
+        <div id="int-h1" style="color:var(--p1m)">Joueur 1</div>
+        <div id="int-h2" style="color:var(--p2m)">Joueur 2</div>
+      </div>
+      <div class="srt-row">
+        <div class="srt-lbl">Partie 1<br><span class="srt-note">Voix Active &amp; Passive</span></div>
+        <div class="srt-v1" id="int-s1">0</div>
+        <div class="srt-v2" id="int-s2">0</div>
+      </div>
+      <div class="srt-row">
+        <div class="srt-lbl">Maximum possible</div>
+        <div style="text-align:center;color:var(--muted);font-size:.9rem;">18 pts</div>
+        <div style="text-align:center;color:var(--muted);font-size:.9rem;">18 pts</div>
+      </div>
+    </div>
+
+    <div class="inter-btns">
+      <button class="btn-primary" onclick="startPart2()">▶ &nbsp;Démarrer la Partie 2</button>
+      <button class="inter-skip-btn" onclick="startPart2()">Passer la pause</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════
+     RÉSULTATS FINAUX
+════════════════════════════════ -->
+<div id="final" class="screen">
+  <div class="final-inner">
+    <div class="final-title">🏆 Résultats Finaux</div>
+    <div class="winner-badge wb-tie" id="winner-badge">—</div>
+
+    <div class="final-table">
+      <div class="ft-head">
+        <div></div>
+        <div id="fin-h1" style="color:var(--p1m)">Joueur 1</div>
+        <div id="fin-h2" style="color:var(--p2m)">Joueur 2</div>
+      </div>
+      <div class="ft-row">
+        <div class="ft-lbl">Partie 1<small>Voix Active &amp; Passive</small></div>
+        <div class="ft-v p1 normal" id="fin-p1-r1">0</div>
+        <div class="ft-v p2 normal" id="fin-p2-r1">0</div>
+      </div>
+      <div class="ft-row">
+        <div class="ft-lbl">Partie 2<small>Discours Direct &amp; Indirect</small></div>
+        <div class="ft-v p1 normal" id="fin-p1-r2">0</div>
+        <div class="ft-v p2 normal" id="fin-p2-r2">0</div>
+      </div>
+      <div class="ft-row total">
+        <div class="ft-lbl" style="font-size:1rem;font-weight:800;">TOTAL</div>
+        <div class="ft-v p1 big" id="fin-p1-tot">0</div>
+        <div class="ft-v p2 big" id="fin-p2-tot">0</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="restartGame()">🔄 &nbsp;Rejouer</button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════
+     DONNÉES & LOGIQUE
+════════════════════════════════ -->
+<script>
+// ──────────────────────────────────────────────────────────────
+// CARTES — PARTIE 1 : VOIX ACTIVE / PASSIVE
+// 18 cartes : 6 faciles, 6 moyennes, 6 difficiles
+// P1 reçoit cartes aux indices pairs (0,2,4…) → 3+3+3 = 9 cartes, 18 pts max
+// P2 reçoit cartes aux indices impairs (1,3,5…) → 3+3+3 = 9 cartes, 18 pts max
+// ──────────────────────────────────────────────────────────────
+const PART1 = [
+  // ── FACILE 1pt ──────────────────────────────────────────────
+  { player:1, pts:1, diff:'Facile', tense:'Présent', type:'Actif → Passif',
+    q:'Le jardinier arrose les fleurs.',
+    a:'Les fleurs sont arrosées par le jardinier.' },
+  { player:2, pts:1, diff:'Facile', tense:'Présent', type:'Actif → Passif',
+    q:'La police arrête le voleur.',
+    a:'Le voleur est arrêté par la police.' },
+  { player:1, pts:1, diff:'Facile', tense:'Imparfait', type:'Actif → Passif',
+    q:'Le cuisinier préparait le repas.',
+    a:'Le repas était préparé par le cuisinier.' },
+  { player:2, pts:1, diff:'Facile', tense:'Imparfait', type:'Passif → Actif',
+    q:'Les enfants étaient surveillés par la directrice.',
+    a:'La directrice surveillait les enfants.' },
+  { player:1, pts:1, diff:'Facile', tense:'Présent', type:'Passif → Actif',
+    q:'Le chat est nourri par Marie.',
+    a:'Marie nourrit le chat.' },
+  { player:2, pts:1, diff:'Facile', tense:'Imparfait', type:'Actif → Passif',
+    q:'Le vent emportait les feuilles mortes.',
+    a:'Les feuilles mortes étaient emportées par le vent.' },
+
+  // ── MOYEN 2pts ───────────────────────────────────────────────
+  { player:1, pts:2, diff:'Moyen', tense:'Passé composé', type:'Actif → Passif',
+    q:'Les archéologues ont découvert des vestiges romains.',
+    a:'Des vestiges romains ont été découverts par les archéologues.' },
+  { player:2, pts:2, diff:'Moyen', tense:'Passé composé', type:'Actif → Passif',
+    q:'Le compositeur a écrit cette symphonie en trois jours.',
+    a:'Cette symphonie a été écrite en trois jours par le compositeur.' },
+  { player:1, pts:2, diff:'Moyen', tense:'Futur simple', type:'Actif → Passif',
+    q:'Le gouvernement annoncera de nouvelles mesures.',
+    a:'De nouvelles mesures seront annoncées par le gouvernement.' },
+  { player:2, pts:2, diff:'Moyen', tense:'Passé composé', type:'Passif → Actif',
+    q:'Les résultats ont été communiqués par le jury.',
+    a:'Le jury a communiqué les résultats.' },
+  { player:1, pts:2, diff:'Moyen', tense:'Futur simple', type:'Passif → Actif',
+    q:'La cérémonie sera organisée par le comité international.',
+    a:'Le comité international organisera la cérémonie.' },
+  { player:2, pts:2, diff:'Moyen', tense:'Futur simple', type:'Actif → Passif',
+    q:'Les ingénieurs construiront un nouveau pont.',
+    a:'Un nouveau pont sera construit par les ingénieurs.' },
+
+  // ── DIFFICILE 3pts ───────────────────────────────────────────
+  { player:1, pts:3, diff:'Difficile', tense:'Conditionnel passé', type:'Actif → Passif',
+    q:'Le jury aurait récompensé cet artiste talentueux.',
+    a:'Cet artiste talentueux aurait été récompensé par le jury.' },
+  { player:2, pts:3, diff:'Difficile', tense:'Subjonctif présent', type:'Actif → Passif',
+    q:'Il est indispensable que les élèves respectent le règlement.',
+    a:'Il est indispensable que le règlement soit respecté par les élèves.' },
+  { player:1, pts:3, diff:'Difficile', tense:'Subjonctif présent', type:'Actif → Passif',
+    q:'Il faut que le président signe ce traité international.',
+    a:'Il faut que ce traité international soit signé par le président.' },
+  { player:2, pts:3, diff:'Difficile', tense:'Conditionnel passé', type:'Passif → Actif',
+    q:'Ces monuments historiques auraient été restaurés par la ville si le budget l\'avait permis.',
+    a:'La ville aurait restauré ces monuments historiques si le budget l\'avait permis.' },
+  { player:1, pts:3, diff:'Difficile', tense:'Subjonctif passé', type:'Passif → Actif',
+    q:'Bien que de nouvelles preuves aient été trouvées par les enquêteurs, le suspect a été libéré.',
+    a:'Bien que les enquêteurs aient trouvé de nouvelles preuves, le suspect a été libéré.' },
+  { player:2, pts:3, diff:'Difficile', tense:'Conditionnel passé', type:'Actif → Passif',
+    q:'Les médecins auraient guéri tous les patients si le médicament avait fonctionné.',
+    a:'Tous les patients auraient été guéris par les médecins si le médicament avait fonctionné.' },
+];
+
+// ──────────────────────────────────────────────────────────────
+// CARTES — PARTIE 2 : DISCOURS DIRECT / INDIRECT
+// ──────────────────────────────────────────────────────────────
+const PART2 = [
+  // ── FACILE 1pt ──────────────────────────────────────────────
+  { player:1, pts:1, diff:'Facile', tense:'Présent', type:'Direct → Indirect',
+    q:'Il dit : « Je suis très content. »',
+    a:'Il dit qu\'il est très content.',
+    hint:'' },
+  { player:2, pts:1, diff:'Facile', tense:'Présent', type:'Direct → Indirect',
+    q:'Elle affirme : « J\'aime la musique classique. »',
+    a:'Elle affirme qu\'elle aime la musique classique.',
+    hint:'' },
+  { player:1, pts:1, diff:'Facile', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Le professeur a dit : « Les élèves sont très attentifs. »',
+    a:'Le professeur a dit que les élèves étaient très attentifs.',
+    hint:'📌 <strong>Concordance des temps :</strong> verbe introducteur au passé → le présent du discours direct devient imparfait au discours indirect.' },
+  { player:2, pts:1, diff:'Facile', tense:'Passé composé', type:'Indirect → Direct',
+    q:'Elle a répondu qu\'elle n\'avait pas le temps de nous aider.',
+    a:'Elle a répondu : « Je n\'ai pas le temps de vous aider. »',
+    hint:'📌 <strong>Retour au présent :</strong> l\'imparfait redevient présent ; les pronoms s\'adaptent au point de vue du locuteur (elle → je ; nous → vous).' },
+  { player:1, pts:1, diff:'Facile', tense:'Passé composé', type:'Indirect → Direct',
+    q:'Il a expliqué qu\'il était fatigué après sa longue journée.',
+    a:'Il a expliqué : « Je suis fatigué après ma longue journée. »',
+    hint:'📌 <strong>Retour au présent :</strong> l\'imparfait redevient présent ; les possessifs s\'adaptent (sa → ma).' },
+  { player:2, pts:1, diff:'Facile', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Ma mère a déclaré : « Le dîner est prêt. »',
+    a:'Ma mère a déclaré que le dîner était prêt.',
+    hint:'📌 <strong>Concordance des temps :</strong> verbe introducteur au passé → le présent devient imparfait.' },
+
+  // ── MOYEN 2pts ───────────────────────────────────────────────
+  { player:1, pts:2, diff:'Moyen', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Elle m\'a demandé : « Est-ce que tu viens avec moi ce soir ? »',
+    a:'Elle m\'a demandé si je venais avec elle ce soir-là.',
+    hint:'📌 <strong>Question fermée (oui/non) → si + déclarative.</strong> Pronoms : tu → je, moi → elle. Temps : présent → imparfait. Marqueur de temps : ce soir → ce soir-là.' },
+  { player:2, pts:2, diff:'Moyen', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Il nous a demandé : « Avez-vous fini vos devoirs ? »',
+    a:'Il nous a demandé si nous avions fini nos devoirs.',
+    hint:'📌 <strong>Question fermée → si + déclarative.</strong> Pronoms : vous → nous. Possessifs : vos → nos. Temps : passé composé → plus-que-parfait.' },
+  { player:1, pts:2, diff:'Moyen', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Le directeur a annoncé : « Votre projet sera évalué demain. »',
+    a:'Le directeur a annoncé que notre projet serait évalué le lendemain.',
+    hint:'📌 <strong>Futur simple → conditionnel présent</strong> après un verbe introducteur au passé. Possessifs : votre → notre. Marqueur de temps : demain → le lendemain.' },
+  { player:2, pts:2, diff:'Moyen', tense:'Passé composé', type:'Indirect → Direct',
+    q:'Elle nous a annoncé qu\'elle partirait en voyage le lendemain.',
+    a:'Elle nous a annoncé : « Je partirai en voyage demain. »',
+    hint:'📌 <strong>Conditionnel présent → futur simple</strong> quand on revient au discours direct. Marqueur de temps : le lendemain → demain. Pronoms : elle → je.' },
+  { player:1, pts:2, diff:'Moyen', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Le médecin lui a conseillé : « Prenez vos médicaments régulièrement. »',
+    a:'Le médecin lui a conseillé de prendre ses médicaments régulièrement.',
+    hint:'📌 <strong>Ordre ou conseil à l\'impératif → de + infinitif</strong> au discours indirect. Possessifs : vos → ses.' },
+  { player:2, pts:2, diff:'Moyen', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Elle a promis : « Je vous rendrai votre argent la semaine prochaine. »',
+    a:'Elle a promis qu\'elle nous rendrait notre argent la semaine suivante.',
+    hint:'📌 <strong>Futur simple → conditionnel présent.</strong> Pronoms : je → elle, vous → nous. Possessifs : votre → notre. Marqueur de temps : la semaine prochaine → la semaine suivante.' },
+
+  // ── DIFFICILE 3pts ───────────────────────────────────────────
+  { player:1, pts:3, diff:'Difficile', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Il a demandé : « Pourquoi êtes-vous partis sans nous prévenir ? »',
+    a:'Il a demandé pourquoi nous étions partis sans les prévenir.',
+    hint:'📌 <strong>Question avec mot interrogatif → mot interrogatif + phrase déclarative</strong> (sans inversion). Temps : passé composé → plus-que-parfait. Pronoms : vous → nous, nous → les.' },
+  { player:2, pts:3, diff:'Difficile', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Elle a voulu savoir : « Qu\'est-ce qui vous a décidés à changer de carrière ? »',
+    a:'Elle a voulu savoir ce qui nous avait décidés à changer de carrière.',
+    hint:'📌 <strong>Qu\'est-ce qui → ce qui.</strong> Temps : passé composé → plus-que-parfait. Pronoms : vous → nous.' },
+  { player:1, pts:3, diff:'Difficile', tense:'Passé composé', type:'Indirect → Direct',
+    q:'Il m\'a demandé ce qui m\'avait poussé à prendre cette décision difficile.',
+    a:'Il m\'a demandé : « Qu\'est-ce qui vous a poussé à prendre cette décision difficile ? »',
+    hint:'📌 <strong>ce qui → Qu\'est-ce qui</strong> pour retrouver l\'interrogation directe. Temps : plus-que-parfait → passé composé. Pronoms : me → vous.' },
+  { player:2, pts:3, diff:'Difficile', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Elle m\'a confié : « J\'aurais aimé que tu sois là lors de ma présentation. »',
+    a:'Elle m\'a confié qu\'elle aurait aimé que je sois là lors de sa présentation.',
+    hint:'📌 <strong>Le conditionnel passé et le subjonctif ne changent pas</strong> avec la concordance des temps. Seuls les pronoms s\'adaptent : j\'→ elle, tu → je, ma → sa.' },
+  { player:1, pts:3, diff:'Difficile', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Le professeur a demandé : « Qui d\'entre vous a déjà lu les œuvres complètes de Flaubert ? »',
+    a:'Le professeur a demandé qui d\'entre nous avait déjà lu les œuvres complètes de Flaubert.',
+    hint:'📌 <strong>Qui reste qui</strong> (pronom interrogatif sujet inchangé). Temps : passé composé → plus-que-parfait. Pronoms : vous → nous.' },
+  { player:2, pts:3, diff:'Difficile', tense:'Passé composé', type:'Direct → Indirect',
+    q:'Elle s\'est demandé : « Est-ce que j\'aurais pu éviter cette situation embarrassante ? »',
+    a:'Elle s\'est demandé si elle aurait pu éviter cette situation embarrassante.',
+    hint:'📌 <strong>Question fermée → si + déclarative.</strong> Le <strong>conditionnel passé reste inchangé</strong> (il ne subit pas la concordance des temps). Pronoms : j\'→ elle.' },
+];
+
+// ──────────────────────────────────────────────────────────────
+// ÉTAT DU JEU
+// ──────────────────────────────────────────────────────────────
+let G = {
+  n1:'Joueur 1', n2:'Joueur 2',
+  scores:{ p1r1:0, p2r1:0, p1r2:0, p2r2:0 },
+  part:1,
+  cards:PART1,
+  idx:0,
+  revealed:false,
+  secs:900,
+  timerID:null,
+  paused:false,
+  timeUp:false,
+  interID:null,
+  interSecs:60,
+  partDone:false,
+};
+
+// ──────────────────────────────────────────────────────────────
+// NAVIGATION
+// ──────────────────────────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ──────────────────────────────────────────────────────────────
+// LANCEMENT
+// ──────────────────────────────────────────────────────────────
+function startGame(){
+  G.n1 = document.getElementById('name1').value.trim() || 'Joueur 1';
+  G.n2 = document.getElementById('name2').value.trim() || 'Joueur 2';
+
+  // Mise à jour des noms partout
+  ['dn1','int-h1','fin-h1'].forEach(id=>document.getElementById(id).textContent=G.n1);
+  ['dn2','int-h2','fin-h2'].forEach(id=>document.getElementById(id).textContent=G.n2);
+  document.getElementById('av1').textContent = G.n1.slice(0,2).toUpperCase();
+  document.getElementById('av2').textContent = G.n2.slice(0,2).toUpperCase();
+
+  G.scores = {p1r1:0,p2r1:0,p1r2:0,p2r2:0};
+  G.part=1; G.cards=PART1; G.idx=0; G.secs=900;
+  G.timeUp=false; G.paused=false; G.partDone=false;
+
+  document.getElementById('hdr-part-title').innerHTML = '<span style="background:var(--p1);color:#fff;border-radius:4px;padding:1px 8px;font-size:.72rem;margin-right:6px;">PARTIE 1</span>Voix Active &amp; Passive';
+  document.getElementById('timeup-banner').classList.remove('show');
+
+  showScreen('game');
+  loadCard();
+  startTimer();
+}
+
+// ──────────────────────────────────────────────────────────────
+// CHRONOMÈTRE
+// ──────────────────────────────────────────────────────────────
+function startTimer(){
+  clearInterval(G.timerID);
+  renderTimer();
+  G.timerID = setInterval(()=>{
+    if(G.paused) return;
+    G.secs--;
+    renderTimer();
+    if(G.secs<=0){
+      G.secs=0; G.timeUp=true;
+      clearInterval(G.timerID);
+      document.getElementById('timeup-banner').classList.add('show');
+    }
+  },1000);
+}
+
+function renderTimer(){
+  const m=Math.floor(G.secs/60), s=G.secs%60;
+  const el=document.getElementById('timer-num');
+  el.textContent=`${m}:${String(s).padStart(2,'0')}`;
+  el.className='timer-num';
+  if(G.secs<=60) el.classList.add('danger');
+  else if(G.secs<=120) el.classList.add('warn');
+  if(G.paused) el.classList.add('paused');
+}
+
+function togglePause(){
+  G.paused=!G.paused;
+  const b=document.getElementById('btn-pause');
+  const l=document.getElementById('timer-tap');
+  if(G.paused){b.textContent='▶ Reprendre';l.textContent='⏸ En pause';}
+  else{b.textContent='⏸ Pause';l.textContent='▶ clic pour pause';}
+  renderTimer();
+}
+
+// ──────────────────────────────────────────────────────────────
+// CARTES
+// ──────────────────────────────────────────────────────────────
+function loadCard(){
+  if(G.idx>=G.cards.length){finishPart();return;}
+  const c=G.cards[G.idx];
+  G.revealed=false;
+
+  // Indicateur joueur
+  const pn=c.player===1?G.n1:G.n2;
+  const bar=document.getElementById('cur-bar');
+  bar.className='cur-player-bar p'+c.player;
+  document.getElementById('cur-name').textContent=pn;
+
+  // Avatars
+  document.getElementById('av1').classList.toggle('active-turn',c.player===1);
+  document.getElementById('av2').classList.toggle('active-turn',c.player===2);
+
+  // Badges
+  const dc = c.diff==='Facile'?'mb-easy':c.diff==='Moyen'?'mb-med':'mb-hard';
+  document.getElementById('card-meta').innerHTML=`
+    <span class="mbadge ${dc}">${c.diff}</span>
+    <span class="mbadge mb-tense">${c.tense}</span>
+    <span class="mbadge mb-type">${c.type}</span>
+    <span class="mbadge mb-pts">+${c.pts} pt${c.pts>1?'s':''}</span>
+  `;
+
+  // Textes
+  document.getElementById('q-label').textContent='Transformez : '+c.type;
+  document.getElementById('q-text').textContent=c.q;
+  document.getElementById('a-text').textContent=c.a;
+  document.getElementById('pts-val').textContent=c.pts;
+  // Hint (partie 2 seulement)
+  const hintEl=document.getElementById('a-hint');
+  if(c.hint){hintEl.innerHTML=c.hint;hintEl.className='a-hint';}
+  else{hintEl.innerHTML='';hintEl.className='a-hint';}
+
+  // Zones
+  document.getElementById('reveal-zone').style.display='block';
+  document.getElementById('answer-zone').style.display='none';
+
+  // Progression
+  const tot=G.cards.length;
+  document.getElementById('hdr-progress').textContent=`Carte ${G.idx+1} / ${tot}`;
+  document.getElementById('prog-left').textContent=`${G.idx} / ${tot} cartes jouées`;
+  document.getElementById('prog-fill').style.width=`${(G.idx/tot)*100}%`;
+
+  // Scores
+  updateScores();
+
+  // Animation carte
+  const card=document.getElementById('the-card');
+  card.style.animation='none';
+  requestAnimationFrame(()=>{card.style.animation='cardSlide .32s ease';});
+}
+
+function revealAnswer(){
+  G.revealed=true;
+  document.getElementById('reveal-zone').style.display='none';
+  document.getElementById('answer-zone').style.display='block';
+  // Afficher le hint si présent
+  const c=G.cards[G.idx];
+  const hintEl=document.getElementById('a-hint');
+  if(c.hint) hintEl.classList.add('visible');
+  else hintEl.classList.remove('visible');
+}
+
+function judge(correct){
+  const c=G.cards[G.idx];
+  if(correct){
+    if(c.player===1){
+      if(G.part===1) G.scores.p1r1+=c.pts;
+      else           G.scores.p1r2+=c.pts;
+    } else {
+      if(G.part===1) G.scores.p2r1+=c.pts;
+      else           G.scores.p2r2+=c.pts;
+    }
+    // Flash sur le score
+    const sid=c.player===1?'sc1':'sc2';
+    const el=document.getElementById(sid);
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+    updateScores();
+  }
+  G.idx++;
+  if(G.idx>=G.cards.length) finishPart();
+  else loadCard();
+}
+
+function updateScores(){
+  if(G.part===1){
+    document.getElementById('sc1').textContent=G.scores.p1r1;
+    document.getElementById('sc2').textContent=G.scores.p2r1;
+  } else {
+    document.getElementById('sc1').textContent=G.scores.p1r2;
+    document.getElementById('sc2').textContent=G.scores.p2r2;
+  }
+}
+
+// ──────────────────────────────────────────────────────────────
+// TRANSITIONS
+// ──────────────────────────────────────────────────────────────
+function finishPart(){
+  if(G.partDone) return;
+  G.partDone=true;
+  clearInterval(G.timerID);
+
+  if(G.part===1){
+    // Mise à jour récap
+    document.getElementById('int-s1').textContent=G.scores.p1r1;
+    document.getElementById('int-s2').textContent=G.scores.p2r1;
+    showScreen('intermission');
+    startInterTimer();
+  } else {
+    showFinal();
+  }
+}
+
+// Chrono de pause
+function startInterTimer(){
+  G.interSecs=60;
+  clearInterval(G.interID);
+  renderInterTimer();
+  G.interID=setInterval(()=>{
+    G.interSecs--;
+    renderInterTimer();
+    if(G.interSecs<=0){clearInterval(G.interID);startPart2();}
+  },1000);
+}
+
+function renderInterTimer(){
+  const m=Math.floor(G.interSecs/60),s=G.interSecs%60;
+  document.getElementById('inter-cd').textContent=`${m}:${String(s).padStart(2,'0')}`;
+}
+
+function startPart2(){
+  clearInterval(G.interID);
+  G.part=2; G.cards=PART2; G.idx=0; G.secs=900;
+  G.timeUp=false; G.paused=false; G.partDone=false;
+
+  document.getElementById('hdr-part-title').innerHTML = '<span style="background:var(--p2);color:#fff;border-radius:4px;padding:1px 8px;font-size:.72rem;margin-right:6px;">PARTIE 2</span>Discours Direct &amp; Indirect';
+  document.getElementById('prog-left').textContent='0 / 18 cartes jouées';
+  document.getElementById('timeup-banner').classList.remove('show');
+  document.getElementById('btn-pause').textContent='⏸ Pause';
+  document.getElementById('timer-tap').textContent='▶ clic pour pause';
+
+  showScreen('game');
+  loadCard();
+  startTimer();
+}
+
+// ──────────────────────────────────────────────────────────────
+// ÉCRAN FINAL
+// ──────────────────────────────────────────────────────────────
+function showFinal(){
+  const s=G.scores;
+  const t1=s.p1r1+s.p1r2, t2=s.p2r1+s.p2r2;
+
+  document.getElementById('fin-p1-r1').textContent=s.p1r1;
+  document.getElementById('fin-p2-r1').textContent=s.p2r1;
+  document.getElementById('fin-p1-r2').textContent=s.p1r2;
+  document.getElementById('fin-p2-r2').textContent=s.p2r2;
+  document.getElementById('fin-p1-tot').textContent=t1;
+  document.getElementById('fin-p2-tot').textContent=t2;
+
+  const badge=document.getElementById('winner-badge');
+  if(t1>t2){
+    badge.textContent=`🏆 ${G.n1} remporte le Duel !`;
+    badge.className='winner-badge wb-p1';
+  } else if(t2>t1){
+    badge.textContent=`🏆 ${G.n2} remporte le Duel !`;
+    badge.className='winner-badge wb-p2';
+  } else {
+    badge.textContent='🤝 Égalité parfaite !';
+    badge.className='winner-badge wb-tie';
+  }
+
+  showScreen('final');
+}
+
+function restartGame(){
+  clearInterval(G.timerID);
+  clearInterval(G.interID);
+  showScreen('welcome');
+}
+</script>
+</body>
+</html>
